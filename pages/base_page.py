@@ -28,3 +28,13 @@ class BasePage:
 
     def get_text(self, locator):
         return self.find(locator).text
+    
+    def get_current_url(self) -> str:
+        return self.driver.current_url
+
+    def wait_for_url_contains(self, expected_part: str, timeout: int = 10):
+        self.wait.until(EC.url_contains(expected_part))
+
+    def wait_for_element(self, locator, timeout=10):
+        wait = WebDriverWait(self.driver, timeout)
+        return wait.until(EC.element_to_be_clickable(locator))

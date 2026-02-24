@@ -8,49 +8,56 @@ from selenium.webdriver.common.by import By
 from all_locators.main_page import MainPageLocators
 from all_locators.login_page import LoginPageLocators
 from all_locators.recover_page import RecoverPageLocators
-from curl import *
+from urls import *
 from data_login import *
 
 
-def test_main_page_button_login_account(driver):
+class TestLoginAccount:
 
-    main_page = MainPage(driver)
-    login_page = LoginPage(driver)
-    main_page.open_main_page()
-    main_page.click_login_account_button()
-    login_page.login(EMAIL, PASSWORD_LOGIN)
-    assert main_page.verify_successful_login()
 
-def test_main_page_button_personal_account(driver):
+    def test_main_page_button_login_account(self, driver):
 
-    main_page = MainPage(driver)
-    login_page = LoginPage(driver)
-    main_page.open_main_page()
-    main_page.click_personal_account_button()
-    login_page.login(EMAIL, PASSWORD_LOGIN)
-    assert main_page.verify_successful_login()
+        main_page = MainPage(driver)
+        login_page = LoginPage(driver)
 
-def test_registration_form_button_login(driver):
+        main_page.open_main_page()
+        main_page.click_login_account_button()
+        login_page.login(EMAIL, PASSWORD_LOGIN)
 
-    registration_page = RegistrationPage(driver)
-    login_page = LoginPage(driver)
-    main_page = MainPage(driver)
+        assert main_page.verify_successful_main_page()
 
-    registration_page.open_registration_page()
-    registration_page.click_login_button_registration_page()
-    login_page.login(EMAIL, PASSWORD_LOGIN)
-    assert main_page.verify_successful_login()
+    def test_main_page_button_personal_account(self, driver):
 
-def test_login_page_recover_password_button(driver):
+        main_page = MainPage(driver)
+        login_page = LoginPage(driver)
 
-    login_page = LoginPage(driver)
-    recover_page = RecoverPage(driver)
-    main_page = MainPage(driver)
+        main_page.open_main_page()
+        main_page.click_personal_account_button()
+        login_page.login(EMAIL, PASSWORD_LOGIN)
 
-    login_page.open_login_page()
-    login_page.click_recover_button()
-    time.sleep(2)
-    recover_page.click_recover_login_button()
-    time.sleep(2)
-    login_page.login(EMAIL, PASSWORD_LOGIN)
-    assert main_page.verify_successful_login()
+        assert main_page.verify_successful_main_page()
+
+    def test_registration_form_button_login(self, driver):
+
+        registration_page = RegistrationPage(driver)
+        login_page = LoginPage(driver)
+        main_page = MainPage(driver)
+
+        registration_page.open_registration_page()
+        registration_page.click_login_button_registration_page()
+        login_page.login(EMAIL, PASSWORD_LOGIN)
+
+        assert main_page.verify_successful_main_page()
+
+    def test_login_page_recover_password_button(self, driver):
+
+        login_page = LoginPage(driver)
+        recover_page = RecoverPage(driver)
+        main_page = MainPage(driver)
+
+        login_page.open_login_page()
+        login_page.click_recover_button()
+        recover_page.click_recover_login_button()
+        login_page.login(EMAIL, PASSWORD_LOGIN)
+
+        assert main_page.verify_successful_main_page()

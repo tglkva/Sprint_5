@@ -1,7 +1,7 @@
 from pages.base_page import BasePage
 from all_locators.personal_account_page import PersonalAccountPageLocators
 from selenium.webdriver.support import expected_conditions as EC
-from curl import *
+from urls import *
 
 class PersonalAccountPage(BasePage):
     
@@ -12,19 +12,22 @@ class PersonalAccountPage(BasePage):
         self.click(PersonalAccountPageLocators.CONSTRUCTOR_BUTTON)
 
     def logout(self):
-        self.click(PersonalAccountPageLocators.EXIT_BUTTON)
+        logout_button = self.wait_for_element(PersonalAccountPageLocators.EXIT_BUTTON, timeout=15)
+        logout_button.click()
+
 
     def go_logo(self):
-        self.click(PersonalAccountPageLocators.STELLAR_BURGERS_LOGO)
+        logo_element = self.wait_for_element(PersonalAccountPageLocators.STELLAR_BURGERS_LOGO, timeout=15)
+        logo_element.click()
 
-    def go_main_page_verify(self):
-        current_url = self.driver.current_url
-        expected_url_part = "https://stellarburgers.education-services.ru/"
+    def verify_successful_personal_account_page(self):
+            expected_url_part = BASE_URL
+            current_url = self.get_current_url() 
 
-        if expected_url_part in current_url:
-            return True
-        else:
-            return False
+            return expected_url_part in current_url
+
+    def wait_for_personal_account_page(self):
+            self.wait_for_url_contains(BASE_URL)
 
     
 

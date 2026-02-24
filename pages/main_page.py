@@ -1,6 +1,6 @@
 from pages.base_page import BasePage
 from all_locators.main_page import MainPageLocators
-from curl import *
+from urls import *
 
 class MainPage(BasePage):
 
@@ -16,13 +16,13 @@ class MainPage(BasePage):
         def click_login_account_button(self):
             self.click(MainPageLocators.LOGIN_ACCOUNT_BUTTON)
 
-        def verify_successful_login(self):
-            current_url = self.driver.current_url
-            expected_url_part = "https://stellarburgers.education-services.ru/"
+        def verify_successful_main_page(self):
+            expected_url_part = BASE_URL
+            current_url = self.get_current_url() 
 
-            if expected_url_part in current_url:
-                return True
-            else:
-                return False
+            return expected_url_part in current_url
+
+        def wait_for_main_page(self):
+            self.wait_for_url_contains(BASE_URL)
 
         

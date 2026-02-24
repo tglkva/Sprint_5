@@ -1,6 +1,6 @@
 from pages.base_page import BasePage
 from all_locators.constructor_page import ConstructorLocators
-from curl import *
+from urls import *
 
 
 class ConstructorPage(BasePage):

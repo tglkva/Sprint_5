@@ -3,8 +3,12 @@ import pytest
 from pages.base_page import BasePage
 from all_locators.registration_page import RegistrationPageLocators
 from all_locators.login_page import LoginPageLocators
-from curl import *
+from urls import *
 from data_login import *
+from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException, StaleElementReferenceException
 
 
 class RegistrationPage(BasePage):
@@ -18,14 +22,9 @@ class RegistrationPage(BasePage):
         def click_register_button_registration_page(self):
              self.click(RegistrationPageLocators.REGISTER_BUTTON)
 
-        def input_name(self):
+        def input_name(self, name):
             name_input = self.find(RegistrationPageLocators.NAME_INPUT)
-            name_input.send_keys(NAME)
-
-        def generate_random_email(self, base_name='tugolukova', random_year=(1, 99), domain="yandex.com"):
-            random_num = random.randint(random_year[0], random_year[1])
-            email = f"{base_name}{random_num}@{domain}"
-            return email
+            name_input.send_keys(name)
         
         def input_random_email(self):
             email = self.generate_random_email()
@@ -34,10 +33,6 @@ class RegistrationPage(BasePage):
             email_field.send_keys(email)
             return email
 
-        def generate_random_valid_password(self, digits = 6):
-            password = ''.join([str(random.randint(0, 9)) for _ in range(digits)])
-            return password
-
         def get_test_passwords(self):
             passwords = {
                 '6_digits': self.generate_random_valid_password(6),
@@ -45,10 +40,6 @@ class RegistrationPage(BasePage):
                 '10_digits': self.generate_random_valid_password(10)
             }
             return passwords
-        
-        def generate_random_passwords_invalid(self, digits = 1):
-            password_invalid = ''.join([str(random.randint(0, 9)) for _ in range(digits)])
-            return password_invalid
 
         def get_test_passwords_invalid(self):
             passwords_invalid = {
@@ -63,10 +54,7 @@ class RegistrationPage(BasePage):
             password_field.clear()  
             password_field.send_keys(password_valid)
 
-        def fill_registration_form(self, name, email, password_valid):
-            name_field = self.find(RegistrationPageLocators.NAME_INPUT)
-            name_field.clear()
-            name_field.send_keys(name)
+        def fill_registration_form(self, email, password_valid):
         
             email_field = self.find(RegistrationPageLocators.EMAIL_INPUT)
             email_field.clear()
@@ -83,24 +71,40 @@ class RegistrationPage(BasePage):
 
 
         def login_with_credentials(self, email, password):
-        
-            email_field = self.find(LoginPageLocators.EMAIL_INPUT)
-            email_field.clear()
-            email_field.send_keys(email)
-    
-            password_field = self.find(LoginPageLocators.PASSWORD_INPUT)
-            password_field.clear()
-            password_field.send_keys(password)
+            try:
+                email_field = WebDriverWait(self.driver, 10).until(
+                EC.element_to_be_clickable(LoginPageLocators.EMAIL_INPUT)
+                )
+                email_field.clear()
+                email_field.send_keys(email)
 
-            login_button = self.find(LoginPageLocators.LOGIN_BUTTON)
-            login_button.click()
-        
-        def verify_successful_login(self):
-            current_url = self.driver.current_url
-            expected_url_part = "https://stellarburgers.education-services.ru/"
+                password_field = WebDriverWait(self.driver, 10).until(
+                EC.element_to_be_clickable(LoginPageLocators.PASSWORD_INPUT)
+                )
+                password_field.clear()
+                password_field.send_keys(password)
 
-            if expected_url_part in current_url:
-                return True
-            else:
+                login_button = WebDriverWait(self.driver, 10).until(
+                EC.element_to_be_clickable(LoginPageLocators.LOGIN_BUTTON)
+                )
+                login_button.click()
+            except StaleElementReferenceException:
+ 
+                self.login_with_credentials(email, password)
+        
+        def verify_successful_registration_page(self):
+            expected_url_part = BASE_URL
+            current_url = self.get_current_url() 
+
+            return expected_url_part in current_url
+
+        def wait_for_registration_page(self):
+            self.wait_for_url_contains(BASE_URL)
+
+        def is_error_message_displayed(self):
+            try:
+                error_message = self.find(RegistrationPageLocators.ERROR_MESSAGE)
+                return error_message.is_displayed()  
+            except TimeoutException:
                 return False
 

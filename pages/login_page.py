@@ -1,6 +1,6 @@
 from pages.base_page import BasePage
 from all_locators.login_page import LoginPageLocators
-from curl import LOGIN_URL
+from urls import *
 from data_login import *
 
 
@@ -16,5 +16,12 @@ class LoginPage(BasePage):
 
     def click_recover_button(self):
         self.click(LoginPageLocators.RECOVER_PASSWORD_BUTTON)
+
+    def verify_successful_login(self):
+        expected_url_part = BASE_URL
+        current_url = self.get_current_url() 
+
+        return expected_url_part in current_url
+
 
 
